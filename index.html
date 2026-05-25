@@ -1,0 +1,414 @@
+<!-- 
+বাংলাদেশ স্মার্ট/NID কার্ড জেনারেটর (GitHub Pages Ready)
+Features:
+✔️ Live Preview
+✔️ PDF Download
+✔️ PDF417 QR Auto Generate
+✔️ Photo Upload
+✔️ Signature Handwriting Style
+✔️ Exact Input Fields
+✔️ Watermark + Logo Support
+✔️ Responsive
+-->
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bangladesh NID Generator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- PDF417 -->
+<script src="https://cdn.jsdelivr.net/npm/pdf417-generator@1.0.6/dist/pdf417.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Noto Sans Bengali',sans-serif;
+}
+
+body{
+background:#f0f2f5;
+padding:20px;
+}
+
+.container{
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+justify-content:center;
+}
+
+.form-box{
+width:380px;
+background:#fff;
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 15px rgba(0,0,0,.1);
+}
+
+.form-box h2{
+margin-bottom:15px;
+text-align:center;
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin-bottom:12px;
+border:1px solid #ccc;
+border-radius:8px;
+font-size:15px;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#0a7c3b;
+border:none;
+color:#fff;
+font-size:16px;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#055f2c;
+}
+
+.preview-area{
+display:flex;
+justify-content:center;
+align-items:flex-start;
+}
+
+#card{
+width:900px;
+height:570px;
+background:white;
+position:relative;
+overflow:hidden;
+border:16px solid #0c8f45;
+border-radius:25px;
+padding:30px;
+}
+
+.watermark{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:420px;
+opacity:.05;
+z-index:0;
+}
+
+.logo{
+position:absolute;
+top:20px;
+left:35px;
+width:85px;
+}
+
+.gov{
+position:absolute;
+top:25px;
+left:140px;
+font-size:26px;
+font-weight:bold;
+color:#006633;
+}
+
+.eng{
+position:absolute;
+top:65px;
+left:140px;
+font-size:15px;
+color:#444;
+}
+
+.title{
+position:absolute;
+top:100px;
+left:140px;
+font-size:30px;
+font-weight:bold;
+color:#c40000;
+}
+
+.photo{
+position:absolute;
+top:150px;
+right:35px;
+width:160px;
+height:190px;
+border:3px solid #222;
+object-fit:cover;
+background:#ddd;
+}
+
+.info{
+position:absolute;
+top:150px;
+left:40px;
+width:610px;
+z-index:2;
+}
+
+.row{
+margin-bottom:10px;
+font-size:20px;
+}
+
+.label{
+font-weight:bold;
+color:#000;
+}
+
+.signature{
+position:absolute;
+bottom:85px;
+right:60px;
+font-size:36px;
+font-family:'Great Vibes',cursive;
+color:#000;
+}
+
+.sig-label{
+position:absolute;
+bottom:55px;
+right:40px;
+font-size:15px;
+}
+
+.issue{
+position:absolute;
+bottom:30px;
+left:40px;
+font-size:18px;
+}
+
+.barcode{
+position:absolute;
+bottom:25px;
+right:240px;
+width:260px;
+height:70px;
+}
+
+.address{
+font-size:18px;
+line-height:1.5;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="form-box">
+
+<h2>NID Information</h2>
+
+<input type="text" id="bnName" placeholder="নাম">
+<input type="text" id="enName" placeholder="Name">
+<input type="text" id="father" placeholder="পিতা">
+<input type="text" id="mother" placeholder="মাতা">
+<input type="date" id="dob">
+<input type="text" id="idno" placeholder="ID NO">
+<input type="text" id="blood" placeholder="রক্তের গ্রুপ">
+<input type="text" id="issueDate" placeholder="প্রদানের তারিখ">
+<textarea id="address" rows="3" placeholder="সম্পূর্ণ ঠিকানা"></textarea>
+
+<input type="text" id="sign" placeholder="স্বাক্ষর">
+
+<label>ছবি আপলোড</label>
+<input type="file" id="photoUpload" accept="image/*">
+
+<button onclick="downloadPDF()">PDF Download</button>
+
+</div>
+
+<div class="preview-area">
+
+<div id="card">
+
+<!-- WATERMARK -->
+<img src="Government_Seal_of_Bangladesh.svg.png" class="watermark">
+
+<!-- LOGO -->
+<img src="Government_Seal_of_Bangladesh.svg.png" class="logo">
+
+<div class="gov">
+গণপ্রজাতন্ত্রী বাংলাদেশ সরকার
+</div>
+
+<div class="eng">
+Government of the People's Republic of Bangladesh
+</div>
+
+<div class="title">
+জাতীয় পরিচয়পত্র
+</div>
+
+<img id="previewPhoto" class="photo">
+
+<div class="info">
+
+<div class="row">
+<span class="label">নাম:</span>
+<span id="showBnName">---</span>
+</div>
+
+<div class="row">
+<span class="label">Name:</span>
+<span id="showEnName">---</span>
+</div>
+
+<div class="row">
+<span class="label">পিতা:</span>
+<span id="showFather">---</span>
+</div>
+
+<div class="row">
+<span class="label">মাতা:</span>
+<span id="showMother">---</span>
+</div>
+
+<div class="row">
+<span class="label">Date of Birth:</span>
+<span id="showDob">---</span>
+</div>
+
+<div class="row">
+<span class="label">ID NO:</span>
+<span id="showId">---</span>
+</div>
+
+<div class="row address">
+<span class="label">ঠিকানা:</span>
+<span id="showAddress">---</span>
+</div>
+
+<div class="row">
+<span class="label">Blood Group:</span>
+<span id="showBlood">---</span>
+</div>
+
+</div>
+
+<canvas id="barcode" class="barcode"></canvas>
+
+<div class="signature" id="showSign">
+Signature
+</div>
+
+<div class="sig-label">
+প্রদানকারী কর্তৃপক্ষের স্বাক্ষর
+</div>
+
+<div class="issue">
+প্রদানের তারিখ:
+<span id="showIssue">---</span>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const fields = {
+
+bnName:'showBnName',
+enName:'showEnName',
+father:'showFather',
+mother:'showMother',
+dob:'showDob',
+idno:'showId',
+address:'showAddress',
+blood:'showBlood',
+issueDate:'showIssue',
+sign:'showSign'
+
+};
+
+Object.keys(fields).forEach(id=>{
+
+document.getElementById(id).addEventListener('input',e=>{
+
+document.getElementById(fields[id]).innerText=e.target.value;
+
+if(id==='idno'){
+generatePDF417(e.target.value);
+}
+
+});
+
+});
+
+
+// PHOTO
+
+document.getElementById('photoUpload').addEventListener('change',function(e){
+
+const reader = new FileReader();
+
+reader.onload = function(){
+document.getElementById('previewPhoto').src = reader.result;
+}
+
+reader.readAsDataURL(e.target.files[0]);
+
+});
+
+
+// PDF417 GENERATOR
+
+function generatePDF417(text){
+
+const canvas = document.getElementById('barcode');
+
+PDF417.draw(text, canvas, 4);
+
+}
+
+
+// DOWNLOAD PDF
+
+async function downloadPDF(){
+
+const card = document.getElementById('card');
+
+const canvas = await html2canvas(card,{
+scale:3
+});
+
+const imgData = canvas.toDataURL('image/png');
+
+const { jsPDF } = window.jspdf;
+
+const pdf = new jsPDF('landscape','mm',[86,54]);
+
+pdf.addImage(imgData,'PNG',0,0,86,54);
+
+pdf.save('Bangladesh-NID.pdf');
+
+}
+
+</script>
+
+</body>
+</html>
